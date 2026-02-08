@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="UTF-8">
+<title>Hardik Pro Snake Game</title>
+
+<style>
+body{
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    margin:0;
+    background:#1a1a2e;
+    color:white;
+    font-family:Segoe UI,sans-serif;
+}
+canvas{
+    background:black;
+    border:5px solid #f1c40f;
+    box-shadow:0 0 20px #f1c40f;
+}
+.score-board{
+    font-size:24px;
+    margin-bottom:8px;
+    color:#f1c40f;
+}
+.footer{
+    margin-top:15px;
+    color:#bdc3c7;
+    font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="score-board">
+Score: <span id="score">0</span> |
+High: <span id="high">0</span>
+</div>
+
+<canvas id="game" width="400" height="400"></canvas>
+
+<p>Arrow Keys થી રમો | SPACE = Pause</p>
+<div class="footer">CREATED BY HARDIK THAKOR</div>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+const scoreEl = document.getElementById("score");
+const highEl = document.getElementById("high");
+
+let box = 20;
+let score = 0;
+let highScore = localStorage.getItem("snakeHigh") || 0;
+highEl.innerText = highScore;
+
+let snake = [{x:200,y:200}];
+let food = randomFood();
+let dir = null;
+let paused = false;
+
+document.addEventListener("keydown", e=>{
+    if(e.keyCode==37 && dir!="R") dir="L";
+    if(e.keyCode==38 && dir!="D") dir="U";
+    if(e.keyCode==39 && dir!="L") dir="R";
+    if(e.keyCode==40 && dir!="U") dir="D";
+    if(e.code=="Space") paused = !paused;
+});
+
+function randomFood(){
+    return {
+        x:Math.floor(Math.random()*20)*box,
+        y:Math.floor(Math.random()*20)*box
+    }
+}
+
+function draw(){
+if(paused) return;
+
+ctx.fillStyle="black";
+ctx.fillRect(0,0,400,400);
+
+// food
+ctx.fillStyle="red";
+ctx.beginPath();
+ctx.arc(food.x+10,food.y+10,8,0,Math.PI*2);
+ctx.fill();
+
+// snake
+snake.forEach((s,i)=>{
+    ctx.fillStyle = i==0 ? "#00ff00" : "#0a7d0a";
+    ctx.fillRect(s.x,s.y,box,box);
+});
+
+let head = {...snake[0]};
+if(dir=="L") head.x-=box;
+if(dir=="R") head.x+=box;
+if(dir=="U") head.y-=box;
+if(dir=="D") head.y+=box;
+
+// wall wrap
+if(head.x<0) head.x=380;
+if(head.x>380) head.x=0;
+if(head.y<0) head.y=380;
+if(head.y>380) head.y=0;
+
+// collision
+for(let i=1;i<snake.length;i++){
+    if(head.x==snake[i].x && head.y==snake[i].y){
+        alert("GAME OVER\nScore: "+score);
+        location.reload();
+    }
+}
+
+snake.unshift(head);
+
+if(head.x==food.x && head.y==food.y){
+    score++;
+    scoreEl.innerText = score;
+    if(score>highScore){
+        highScore=score;
+        localStorage.setItem("snakeHigh",highScore);
+        highEl.innerText=highScore;
+    }
+    food=randomFood();
+}else{
+    snake.pop();
+}
+}
+
+setInterval(draw,110);
+</script>
+</body>
+</html>
